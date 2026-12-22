@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspiralok Hindi Character Counter</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: #fff;
+}
+.container {
+  max-width: 720px;
+  margin: 40px auto;
+  padding: 28px;
+  background: #1c293c;
+  border: 1px solid #35445b;
+  border-radius: 18px;
+}
+h1 { margin-top: 0; color: #a78bfa; }
+p { color: #cbd5e1; line-height: 1.6; }
+textarea {
+  width: 100%;
+  min-height: 210px;
+  padding: 17px;
+  border-radius: 12px;
+  border: 1px solid #526079;
+  background: #101827;
+  color: white;
+  font-size: 17px;
+  line-height: 1.7;
+  resize: vertical;
+}
+.counter {
+  margin: 18px 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+button {
+  padding: 12px 20px;
+  margin: 5px 5px 5px 0;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+  background: #8b5cf6;
+  color: white;
+}
+button:hover { background: #7041d8; }
+#message { color: #86efac; min-height: 24px; }
+footer {
+  margin-top: 25px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Inspiralok Hindi Tools</h1>
+  <p>अपनी हिंदी कहानी यहाँ लिखें या पेस्ट करें। यह टूल अक्षरों की संख्या गिनेगा।</p>
+
+  <textarea id="story" maxlength="450"
+    placeholder="अपनी कहानी यहाँ लिखें..."></textarea>
+
+  <div class="counter">
+    अक्षर: <span id="count">0</span> / 450
+  </div>
+
+  <button onclick="copyText()">कॉपी करें</button>
+  <button onclick="clearText()">हटाएँ</button>
+
+  <p id="message"></p>
+
+  <footer>
+    Free Hindi Tools for Content Creators | Inspiralok
+  </footer>
+</div>
+
+<script>
+const story = document.getElementById("story");
+const count = document.getElementById("count");
+const message = document.getElementById("message");
+
+function getCharacterCount(text) {
+  if (typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter("hi", {
+      granularity: "grapheme"
+    });
+    return [...segmenter.segment(text)].length;
+  }
+  return [...text].length;
+}
+
+story.addEventListener("input", () => {
+  count.textContent = getCharacterCount(story.value);
+  message.textContent = "";
+});
+
+async function copyText() {
+  try {
+    await navigator.clipboard.writeText(story.value);
+    message.textContent = "कहानी कॉपी हो गई!";
+  } catch (error) {
+    message.textContent = "कॉपी नहीं हुआ। टेक्स्ट मैन्युअली कॉपी करें।";
+  }
+}
+
+function clearText() {
+  story.value = "";
+  count.textContent = "0";
+  message.textContent = "टेक्स्ट हटा दिया गया।";
+}
+</script>
+</body>
+</html>
