@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kruti Dev to Unicode Converter - Inspiralok</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  padding: 25px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #0001;
+}
+
+h1 {
+  text-align: center;
+  color: #2563eb;
+}
+
+.subtitle {
+  text-align: center;
+  color: #64748b;
+}
+
+.note {
+  background: #eff6ff;
+  padding: 13px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 20px 0 8px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 14px;
+  border: 2px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 17px;
+  resize: vertical;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+button {
+  flex: 1;
+  padding: 13px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button:hover { opacity: .9; }
+
+.clear { background: #64748b; }
+.download { background: #15803d; }
+
+#status {
+  text-align: center;
+  margin-top: 15px;
+  color: #15803d;
+}
+
+footer {
+  margin-top: 25px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+footer a { color: #2563eb; }
+
+@media(max-width: 500px) {
+  .container { padding: 16px; }
+  .buttons { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Inspiralok Hindi Tools</h1>
+<p class="subtitle">Kruti Dev 010 to Unicode Converter</p>
+
+<div class="note">
+  <strong>कैसे इस्तेमाल करें?</strong><br>
+  Kruti Dev 010 में टाइप किया हुआ टेक्स्ट
+  नीचे पेस्ट करें और Convert दबाएँ।
+</div>
+
+<label>पुराना Kruti Dev टेक्स्ट</label>
+
+<textarea id="input" placeholder="अपना Kruti Dev टेक्स्ट यहाँ पेस्ट करें..."></textarea>
+
+<div class="buttons">
+  <button onclick="convertText()">Convert to Unicode</button>
+  <button class="clear" onclick="clearAll()">Clear All</button>
+</div>
+
+<label>नया Unicode हिंदी टेक्स्ट</label>
+
+<textarea id="output" readonly placeholder="आपका हिंदी टेक्स्ट यहाँ दिखाई देगा..."></textarea>
+
+<div class="buttons">
+  <button onclick="copyText()">Copy Hindi Text</button>
+  <button class="download" onclick="downloadText()">Download TXT</button>
+</div>
+
+<p id="status"></p>
+
+<footer>
+  © 2026 Inspiralok Hindi Tools<br>
+  Conversion engine: Kruti-Dev-Unicode<br>
+  <a href="https://github.com/enanju/Kruti-Dev-Unicode"
+     target="_blank" rel="noopener">
+    Open-Source Project and MIT License
+  </a>
+</footer>
+
+</div>
+
+<script src="https://raw.githubusercontent.com/enanju/Kruti-Dev-Unicode/main/krutidev.js"></script>
+
+<script>
+function convertText() {
+  const input = document.getElementById("input").value;
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  if (!input.trim()) {
+    status.textContent = "पहले Kruti Dev टेक्स्ट पेस्ट करें!";
+    return;
+  }
+
+  if (!window.KrutiDev ||
+      typeof window.KrutiDev.krutiDevToUnicode !== "function") {
+    status.textContent =
+      "Conversion Engine लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचें।";
+    return;
+  }
+
+  try {
+    output.value = window.KrutiDev.krutiDevToUnicode(input);
+    status.textContent = "सफलता! Unicode हिंदी टेक्स्ट तैयार है।";
+  } catch (error) {
+    status.textContent = "Conversion में समस्या आई। दोबारा प्रयास करें।";
+  }
+}
+
+async function copyText() {
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  if (!output.value) {
+    status.textContent = "पहले Convert करें!";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    status.textContent = "हिंदी टेक्स्ट कॉपी हो गया!";
+  } catch (error) {
+    output.select();
+    status.textContent = "Ctrl+C दबाकर टेक्स्ट कॉपी करें।";
+  }
+}
+
+function downloadText() {
+  const output = document.getElementById("output").value;
+  const status = document.getElementById("status");
+
+  if (!output) {
+    status.textContent = "पहले Convert करें!";
+    return;
+  }
+
+  const blob = new Blob(
+    ["\uFEFF" + output],
+    {type: "text/plain;charset=utf-8"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "inspiralok-unicode-hindi.txt";
+  link.click();
+
+  URL.revokeObjectURL(url);
+  status.textContent = "TXT फाइल डाउनलोड हो गई!";
+}
+
+function clearAll() {
+  document.getElementById("input").value = "";
+  document.getElementById("output").value = "";
+  document.getElementById("status").textContent =
+    "सारा टेक्स्ट साफ हो गया!";
+}
+</script>
+
+</body>
+</html>
