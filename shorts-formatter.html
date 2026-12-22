@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Shorts Script Formatter - Inspiralok</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+.container {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #0001;
+}
+h1 { text-align: center; color: #2563eb; }
+p { color: #64748b; text-align: center; }
+label {
+  display: block;
+  font-weight: bold;
+  margin: 18px 0 8px;
+}
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: inherit;
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+button {
+  padding: 13px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 18px;
+}
+button:hover { background: #1d4ed8; }
+#output {
+  min-height: 220px;
+  background: #f8fafc;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.clear { background: #64748b; }
+footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #64748b;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Inspiralok Hindi Tools</h1>
+<p>YouTube Shorts Script Formatter</p>
+
+<label>वीडियो का Title</label>
+<input id="title" placeholder="अपनी वीडियो का टाइटल लिखें">
+
+<label>शुरुआती Hook</label>
+<textarea id="hook" placeholder="दर्शकों को आकर्षित करने वाली पहली लाइन लिखें"></textarea>
+
+<label>मुख्य कहानी / Script</label>
+<textarea id="story" placeholder="अपनी पूरी हिंदी कहानी यहाँ लिखें"></textarea>
+
+<label>अंत में CTA</label>
+<input id="cta" value="वीडियो पसंद आए तो Like और Subscribe जरूर करें!">
+
+<div class="actions">
+<button onclick="generate()">Generate Script</button>
+<button class="clear" onclick="clearAll()">Clear All</button>
+</div>
+
+<label>आपकी तैयार YouTube Shorts Script</label>
+<textarea id="output" readonly placeholder="आपकी Script यहाँ दिखाई देगी..."></textarea>
+
+<button onclick="copyScript()">Copy Full Script</button>
+<p id="status"></p>
+
+<footer>© 2026 Inspiralok Hindi Tools</footer>
+</div>
+
+<script>
+function generate() {
+  const title = document.getElementById("title").value.trim();
+  const hook = document.getElementById("hook").value.trim();
+  const story = document.getElementById("story").value.trim();
+  const cta = document.getElementById("cta").value.trim();
+
+  if (!title && !hook && !story && !cta) {
+    document.getElementById("status").textContent =
+      "पहले कुछ टेक्स्ट लिखें!";
+    return;
+  }
+
+  let result = "";
+
+  if (title) result += "TITLE:\n" + title + "\n\n";
+  if (hook) result += "HOOK:\n" + hook + "\n\n";
+  if (story) result += "STORY:\n" + story + "\n\n";
+  if (cta) result += "CTA:\n" + cta;
+
+  document.getElementById("output").value = result;
+  document.getElementById("status").textContent =
+    "आपकी Script तैयार है!";
+}
+
+async function copyScript() {
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  if (!output.value) {
+    status.textContent = "पहले Generate Script दबाएँ!";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    status.textContent = "Script कॉपी हो गई!";
+  } catch (error) {
+    output.select();
+    status.textContent = "Script चुन ली गई है। Ctrl+C दबाकर कॉपी करें।";
+  }
+}
+
+function clearAll() {
+  document.getElementById("title").value = "";
+  document.getElementById("hook").value = "";
+  document.getElementById("story").value = "";
+  document.getElementById("cta").value = "";
+  document.getElementById("output").value = "";
+  document.getElementById("status").textContent = "सभी टेक्स्ट साफ हो गए!";
+}
+</script>
+</body>
+</html>
