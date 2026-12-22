@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRT Subtitle Formatter - Inspiralok</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #0001;
+}
+h1 { text-align: center; color: #2563eb; }
+.subtitle { text-align: center; color: #64748b; }
+label {
+  display: block;
+  font-weight: bold;
+  margin: 20px 0 8px;
+}
+textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 14px;
+  border: 2px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 15px;
+  font-family: monospace;
+  resize: vertical;
+}
+button {
+  padding: 13px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { opacity: .9; }
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.clear { background: #64748b; }
+.download { background: #15803d; }
+#status {
+  text-align: center;
+  color: #15803d;
+  margin-top: 15px;
+}
+footer {
+  text-align: center;
+  color: #64748b;
+  margin-top: 25px;
+}
+@media(max-width: 500px) {
+  .container { padding: 16px; }
+  button { flex: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Inspiralok Hindi Tools</h1>
+<p class="subtitle">Free SRT Subtitle Formatter</p>
+
+<label>अपना SRT Subtitle Text यहाँ पेस्ट करें</label>
+
+<textarea id="input" placeholder="1
+00:00:01,000 --> 00:00:03,000
+नमस्कार दोस्तों!
+
+2
+00:00:03,500 --> 00:00:05,000
+आज हम एक नई कहानी सुनेंगे।"></textarea>
+
+<div class="buttons">
+<button onclick="formatSRT()">Format SRT</button>
+<button class="clear" onclick="clearAll()">Clear All</button>
+</div>
+
+<label>Formatted SRT Output</label>
+
+<textarea id="output" readonly
+placeholder="आपका Formatted SRT यहाँ दिखाई देगा..."></textarea>
+
+<div class="buttons">
+<button onclick="copySRT()">Copy SRT</button>
+<button class="download" onclick="downloadSRT()">Download SRT</button>
+</div>
+
+<p id="status"></p>
+
+<footer>© 2026 Inspiralok Hindi Tools</footer>
+</div>
+
+<script>
+function formatSRT() {
+  const input = document.getElementById("input").value.trim();
+  const status = document.getElementById("status");
+
+  if (!input) {
+    status.textContent = "पहले SRT टेक्स्ट पेस्ट करें!";
+    return;
+  }
+
+  const normalized = input
+    .replace(/\r\n?/g, "\n")
+    .replace(/^\uFEFF/, "");
+
+  const blocks = normalized
+    .split(/\n\s*\n+/)
+    .filter(block => block.trim());
+
+  const result = [];
+  const timePattern =
+    /^(\d{2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{3})(.*)$/;
+
+  for (const block of blocks) {
+    const lines = block.split("\n").map(line => line.trim());
+    const timeIndex = lines.findIndex(line => timePattern.test(line));
+
+    if (timeIndex === -1) {
+      status.textContent =
+        "कुछ Subtitle Blocks में Timing नहीं मिली। कृपया SRT जाँचें।";
+      return;
+    }
+
+    const timing = lines[timeIndex].match(timePattern);
+    const subtitleText = lines.slice(timeIndex + 1)
+      .filter(line => line !== "");
+
+    if (subtitleText.length === 0) {
+      status.textContent =
+        "किसी Subtitle में टेक्स्ट खाली है। कृपया जाँचें।";
+      return;
+    }
+
+    result.push(
+      (result.length + 1) + "\n" +
+      timing[1] + " --> " + timing[2] + timing[3] +
+      "\n" + subtitleText.join("\n")
+    );
+  }
+
+  if (result.length === 0) {
+    status.textContent = "Valid SRT नहीं मिला!";
+    return;
+  }
+
+  document.getElementById("output").value =
+    result.join("\n\n") + "\n";
+
+  status.textContent =
+    "सफलता! " + result.length + " Subtitles Format हो गए।";
+}
+
+async function copySRT() {
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  if (!output.value) {
+    status.textContent = "पहले Format SRT दबाएँ!";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    status.textContent = "SRT कॉपी हो गया!";
+  } catch (error) {
+    output.select();
+    status.textContent = "Ctrl+C दबाकर कॉपी करें।";
+  }
+}
+
+function downloadSRT() {
+  const output = document.getElementById("output").value;
+
+  if (!output) {
+    document.getElementById("status").textContent =
+      "पहले Format SRT दबाएँ!";
+    return;
+  }
+
+  const blob = new Blob(
+    ["\uFEFF" + output],
+    { type: "text/plain;charset=utf-8" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "inspiralok-subtitles.srt";
+  link.click();
+  URL.revokeObjectURL(url);
+
+  document.getElementById("status").textContent =
+    "SRT फाइल डाउनलोड हो गई!";
+}
+
+function clearAll() {
+  document.getElementById("input").value = "";
+  document.getElementById("output").value = "";
+  document.getElementById("status").textContent =
+    "सभी टेक्स्ट साफ हो गए!";
+}
+</script>
+
+</body>
+</html>
