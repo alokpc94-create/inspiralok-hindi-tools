@@ -4,119 +4,177 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inspiralok Hindi Character Counter</title>
+<title>Hindi Story Character Counter - Inspiralok</title>
 <style>
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  padding: 25px;
+  padding: 25px 15px;
   font-family: Arial, sans-serif;
-  background: #101827;
-  color: #fff;
+  background: #f1f5f9;
+  color: #1e293b;
 }
 .container {
-  max-width: 720px;
-  margin: 40px auto;
-  padding: 28px;
-  background: #1c293c;
-  border: 1px solid #35445b;
-  border-radius: 18px;
+  max-width: 700px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #0001;
 }
-h1 { margin-top: 0; color: #a78bfa; }
-p { color: #cbd5e1; line-height: 1.6; }
+h1 { color: #2563eb; text-align: center; }
+.subtitle { text-align: center; color: #64748b; }
 textarea {
   width: 100%;
-  min-height: 210px;
-  padding: 17px;
-  border-radius: 12px;
-  border: 1px solid #526079;
-  background: #101827;
-  color: white;
-  font-size: 17px;
-  line-height: 1.7;
-  resize: vertical;
-}
-.counter {
-  margin: 18px 0;
+  min-height: 220px;
+  padding: 15px;
   font-size: 18px;
-  font-weight: bold;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  resize: vertical;
+  margin-top: 15px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.stat {
+  background: #eff6ff;
+  padding: 18px 10px;
+  border-radius: 10px;
+  text-align: center;
+}
+.stat strong {
+  display: block;
+  font-size: 26px;
+  color: #2563eb;
+}
+.stat span { font-size: 14px; }
+.progress {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+#bar {
+  height: 100%;
+  width: 0%;
+  background: #16a34a;
+  transition: width .2s;
+}
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
 }
 button {
-  padding: 12px 20px;
-  margin: 5px 5px 5px 0;
-  border: none;
-  border-radius: 9px;
+  flex: 1;
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 15px;
-  font-weight: bold;
-  background: #8b5cf6;
+  font-size: 16px;
   color: white;
+  background: #2563eb;
 }
-button:hover { background: #7041d8; }
-#message { color: #86efac; min-height: 24px; }
+.clear { background: #64748b; }
+#status {
+  text-align: center;
+  margin-top: 12px;
+  color: #15803d;
+}
 footer {
+  text-align: center;
   margin-top: 25px;
-  color: #94a3b8;
-  font-size: 13px;
+  color: #64748b;
+}
+@media(max-width:450px) {
+  .container { padding: 16px; }
+  .buttons { flex-direction: column; }
 }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Inspiralok Hindi Tools</h1>
-  <p>अपनी हिंदी कहानी यहाँ लिखें या पेस्ट करें। यह टूल अक्षरों की संख्या गिनेगा।</p>
+  <p class="subtitle">Free Hindi Story Character Counter</p>
 
-  <textarea id="story" maxlength="450"
-    placeholder="अपनी कहानी यहाँ लिखें..."></textarea>
+  <textarea id="story" placeholder="अपनी हिंदी कहानी यहाँ लिखें या पेस्ट करें..."></textarea>
 
-  <div class="counter">
-    अक्षर: <span id="count">0</span> / 450
+  <div class="stats">
+    <div class="stat">
+      <strong id="total">0</strong>
+      <span>Total Characters</span>
+    </div>
+    <div class="stat">
+      <strong id="nospace">0</strong>
+      <span>Without Spaces</span>
+    </div>
+    <div class="stat">
+      <strong id="words">0</strong>
+      <span>Total Words</span>
+    </div>
+    <div class="stat">
+      <strong id="remaining">450</strong>
+      <span>Characters Remaining</span>
+    </div>
   </div>
 
-  <button onclick="copyText()">कॉपी करें</button>
-  <button onclick="clearText()">हटाएँ</button>
+  <div class="progress"><div id="bar"></div></div>
 
-  <p id="message"></p>
+  <div class="buttons">
+    <button onclick="copyStory()">Copy Story</button>
+    <button class="clear" onclick="clearStory()">Clear</button>
+  </div>
 
-  <footer>
-    Free Hindi Tools for Content Creators | Inspiralok
-  </footer>
+  <p id="status"></p>
+
+  <footer>© 2026 Inspiralok Hindi Tools | Free Tool</footer>
 </div>
 
 <script>
 const story = document.getElementById("story");
-const count = document.getElementById("count");
-const message = document.getElementById("message");
 
-function getCharacterCount(text) {
-  if (typeof Intl.Segmenter === "function") {
-    const segmenter = new Intl.Segmenter("hi", {
-      granularity: "grapheme"
-    });
-    return [...segmenter.segment(text)].length;
-  }
-  return [...text].length;
+function updateCount() {
+  const text = story.value;
+  const chars = Array.from(text).length;
+  const noSpaces = Array.from(text.replace(/\s/g, "")).length;
+  const words = text.trim()
+    ? text.trim().split(/\s+/u).length : 0;
+  const remaining = 450 - chars;
+
+  document.getElementById("total").textContent = chars;
+  document.getElementById("nospace").textContent = noSpaces;
+  document.getElementById("words").textContent = words;
+  document.getElementById("remaining").textContent = remaining;
+
+  const percentage = Math.min(chars / 450 * 100, 100);
+  document.getElementById("bar").style.width = percentage + "%";
+  document.getElementById("bar").style.background =
+    chars > 450 ? "#dc2626" : "#16a34a";
 }
 
-story.addEventListener("input", () => {
-  count.textContent = getCharacterCount(story.value);
-  message.textContent = "";
-});
+story.addEventListener("input", updateCount);
 
-async function copyText() {
+async function copyStory() {
+  const status = document.getElementById("status");
   try {
     await navigator.clipboard.writeText(story.value);
-    message.textContent = "कहानी कॉपी हो गई!";
+    status.textContent = "कहानी कॉपी हो गई!";
   } catch (error) {
-    message.textContent = "कॉपी नहीं हुआ। टेक्स्ट मैन्युअली कॉपी करें।";
+    status.textContent = "Copy नहीं हुआ। टेक्स्ट को मैन्युअली कॉपी करें।";
   }
 }
 
-function clearText() {
+function clearStory() {
   story.value = "";
-  count.textContent = "0";
-  message.textContent = "टेक्स्ट हटा दिया गया।";
+  updateCount();
+  document.getElementById("status").textContent = "टेक्स्ट साफ हो गया!";
 }
+
+updateCount();
 </script>
 </body>
 </html>
